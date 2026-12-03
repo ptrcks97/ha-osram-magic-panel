@@ -75,14 +75,25 @@
         "name": "Datenpunkte"
       }
     },
-    "switch": {
-      "gradient": {
-        "name": "Farbverlauf"
+    "number": {
+      "effect_speed": {
+        "name": "Effekt-Geschwindigkeit"
       }
     },
-    "number": {
-      "gradient_duration": {
-        "name": "Farbverlauf Dauer"
+    "select": {
+      "effect": {
+        "name": "Effekt",
+        "state": {
+          "off": "Aus",
+          "rainbow": "Regenbogen",
+          "water": "Wasser",
+          "fire": "Feuer",
+          "candle": "Kerze",
+          "sunset": "Sonnenuntergang",
+          "aurora": "Polarlicht",
+          "breathe": "Atmen",
+          "party": "Party"
+        }
       }
     }
   },

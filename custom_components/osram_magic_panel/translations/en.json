@@ -75,14 +75,25 @@
         "name": "Datapoints"
       }
     },
-    "switch": {
-      "gradient": {
-        "name": "Color gradient"
+    "number": {
+      "effect_speed": {
+        "name": "Effect speed"
       }
     },
-    "number": {
-      "gradient_duration": {
-        "name": "Color gradient duration"
+    "select": {
+      "effect": {
+        "name": "Effect",
+        "state": {
+          "off": "Off",
+          "rainbow": "Rainbow",
+          "water": "Water",
+          "fire": "Fire",
+          "candle": "Candle",
+          "sunset": "Sunset",
+          "aurora": "Aurora",
+          "breathe": "Breathe",
+          "party": "Party"
+        }
       }
     }
   },

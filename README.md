@@ -14,7 +14,7 @@ Features:
 | RGB color (color wheel) | ✅ |
 | Separate main and color light (Ledvance panels with DP 51) | ✅ |
 | Scenes / effects (standard Tuya lights with DP 25) | ✅ |
-| Color gradient on/off (switch, adjustable duration) | ✅ |
+| Effects: rainbow, water, fire, candle, sunset, aurora, breathe, party | ✅ |
 | Send raw datapoints (for custom effects) | ✅ action `osram_magic_panel.send_dps` |
 
 ## Why a dedicated integration?
@@ -57,20 +57,45 @@ Under **Configure**:
 * **Color temperature range**: default 2700–6500 K (as per the datasheet).
 * **Polling interval**: default 15 seconds.
 
-## Color gradient
+## Effects
 
-Lights with color get a **"Color gradient"** switch and a **"Color gradient duration"**
-slider (seconds per cycle through the color wheel, 5–600 s).
+Lights with color get an **"Effect"** selector and an **"Effect speed"** slider
+(25–400 %, 100 % = natural speed of each effect). The effects also appear in the light's
+own effect list.
 
-* **On:** the color light cycles through the color wheel endlessly. Its brightness is kept
-  (full brightness if it was off). The main light is left untouched.
-* **Off:** the color light returns to its previous setting (including "off").
-* **Operating the color light manually** (color, brightness, off) ends the gradient and
-  keeps the new setting.
+| Effect | Description |
+|---|---|
+| Rainbow | endless trip around the color wheel (60 s per round) |
+| Water | blues and turquoise with slowly rolling waves of brightness |
+| Fire | flickering red, orange and yellow |
+| Candle | warm, calm flicker with an occasional dip |
+| Sunset | slowly drifts between pink, red and orange |
+| Aurora | northern lights: green, turquoise and purple waves |
+| Breathe | keeps the current color and slowly fades it in and out |
+| Party | jumps to a new, clearly different color every second |
 
-The gradient runs in Home Assistant (one command per second), not in the light. It is off
-after a Home Assistant restart. If the light fails to respond 5 times in a row, it stops
-by itself.
+* **Selecting an effect** overrides the current setting of the (color) light. Its
+  brightness is kept (full brightness if it was off). On panels with DP 51 the main light
+  is left untouched.
+* **Switching between effects** is seamless; the original setting is still remembered.
+* **"Off"** returns the light to the setting it had before the first effect (including "off").
+* **Operating the light manually** (color, brightness, off) ends the effect and keeps the
+  new setting.
+
+Effects run in Home Assistant (one to two commands per second), not in the light. They are
+off after a Home Assistant restart. If the light fails to respond 5 times in a row, the
+effect stops by itself.
+
+Example action to start the fire effect (the entity id depends on the device name and
+language, e.g. `select.osram_panel_effekt` in German):
+
+```yaml
+action: select.select_option
+target:
+  entity_id: select.osram_panel_effect
+data:
+  option: fire
+```
 
 ## Troubleshooting
 
@@ -123,6 +148,7 @@ python panel_cli.py gradient --help                           # options of one c
 | `brightness PERCENT` | set brightness only |
 | `raw JSON` | send raw datapoints, e.g. `'{"20": true}'` |
 | `gradient` | continuous color gradient (`--from`, `--to`, `--duration`, `--interval`, `--saturation`) |
+| `effect NAME` | play an effect: `rainbow`, `water`, `fire`, `candle`, `sunset`, `aurora`, `breathe`, `party` (`--speed PERCENT`) |
 
 Common options: `--channel main|color`, `--brightness PERCENT`, `--dry-run` (print only).
 

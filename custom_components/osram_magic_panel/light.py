@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import PanelConfigEntry
 from .codec import CHANNEL_MAIN, MODE_COLOR, Command
 from .coordinator import PanelCoordinator
+from .effects import EFFECTS, NAMES
 from .entity import device_info
 
 
@@ -63,9 +64,22 @@ class PanelLight(CoordinatorEntity[PanelCoordinator], LightEntity):
         if not modes:
             modes.add(ColorMode.BRIGHTNESS)
         self._attr_supported_color_modes = modes
-        if caps.effects:
-            self._attr_effect_list = caps.effects
+
+        # Effect list: the device's own scenes plus the software effects (if they
+        # run on this channel).
+        runner = coordinator.effects
+        self._runner = runner if runner is not None and runner.channel == channel else None
+        effect_list = list(caps.effects)
+        if self._runner is not None:
+            effect_list += [cls.name for cls in EFFECTS.values()]
+        if effect_list:
+            self._attr_effect_list = effect_list
             self._attr_supported_features = LightEntityFeature.EFFECT
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if self._runner is not None:
+            self.async_on_remove(self._runner.async_add_listener(self.async_write_ha_state))
 
     # -- state -------------------------------------------------------------
     @property
@@ -90,6 +104,8 @@ class PanelLight(CoordinatorEntity[PanelCoordinator], LightEntity):
 
     @property
     def effect(self) -> str | None:
+        if self._runner is not None and self._runner.current is not None:
+            return EFFECTS[self._runner.current].name
         return self._state.effect if self._attr_effect_list else None
 
     @property
@@ -105,6 +121,10 @@ class PanelLight(CoordinatorEntity[PanelCoordinator], LightEntity):
 
     # -- commands ----------------------------------------------------------
     async def async_turn_on(self, **kwargs: Any) -> None:
+        effect = kwargs.get(ATTR_EFFECT)
+        if self._runner is not None and effect in NAMES:
+            await self._runner.async_start(NAMES[effect])
+            return
         cmd = Command(
             on=True,
             brightness=kwargs.get(ATTR_BRIGHTNESS),
@@ -118,11 +138,10 @@ class PanelLight(CoordinatorEntity[PanelCoordinator], LightEntity):
         await self._send(Command(on=False))
 
     async def _send(self, cmd: Command) -> None:
-        # Manual control wins: a gradient running on this channel is stopped
+        # Manual control wins: an effect running on this channel is stopped
         # and the new setting stays (no restore).
-        gradient = self.coordinator.gradient
-        if gradient is not None and gradient.channel == self._channel:
-            await gradient.async_stop(restore=False)
+        if self._runner is not None:
+            await self._runner.async_stop(restore=False)
         values = self.coordinator.scheme.encode(
             self._channel, self.coordinator.data, cmd
         )

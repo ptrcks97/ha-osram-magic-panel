@@ -21,6 +21,8 @@ Examples (credentials from .env):
   python panel_cli.py raw '{"20": true}'
   python panel_cli.py gradient                       # full color wheel until Ctrl+C
   python panel_cli.py gradient --from 180 --to 300 --duration 20
+  python panel_cli.py effect fire                    # rainbow, water, fire, candle, sunset,
+  python panel_cli.py effect water --speed 50        #   aurora, breathe, party
   python panel_cli.py status --host 192.168.1.51     # override the host from .env
 """
 
@@ -48,6 +50,7 @@ def _load(name: str):
 
 codec = _load("codec")
 settings = _load("settings")
+effects = _load("effects")
 
 try:
     import tinytuya
@@ -116,7 +119,7 @@ def connect(cfg: settings.PanelConfig) -> tuple[tinytuya.Device, dict]:
 
 
 def resolve_channel(args: argparse.Namespace, scheme, dps: dict) -> str:
-    if args.channel is None and args.command == "gradient":
+    if args.channel is None and args.command in ("gradient", "effect"):
         # first channel that supports color (dp51 panels: the color light)
         colored = [ch for ch in scheme.channels(dps) if scheme.capabilities(ch, dps).color]
         if not colored:
@@ -208,6 +211,62 @@ def cmd_gradient(dev, dps: dict, scheme, channel: str, args: argparse.Namespace)
         print("\nStopped.")
 
 
+def cmd_effect(dev, dps: dict, scheme, channel: str, args: argparse.Namespace) -> None:
+    """Play a software effect (same as in Home Assistant) until Ctrl+C is pressed."""
+    if not effects.MIN_SPEED <= args.speed <= effects.MAX_SPEED:
+        fail(f"--speed must be between {effects.MIN_SPEED:g} and {effects.MAX_SPEED:g} %")
+    state = scheme.decode(channel, dps)
+    base_hs = state.hs_color if state.color_mode == codec.MODE_COLOR else None
+    effect = effects.create(args.name, base_hs)
+    if args.brightness is not None:
+        brightness = percent_to_ha(args.brightness)
+    else:
+        brightness = state.brightness if state.is_on and state.brightness else 255
+    interval = max(MIN_INTERVAL, effect.interval)
+    print(
+        f"Effect {effect.name} on channel {channel}, speed {args.speed:g} %, "
+        f"one command every {interval:g} s (Ctrl+C to stop)."
+    )
+
+    dps = dict(dps)
+    phase = 0.0
+    last = time.monotonic()
+    errors = 0
+    try:
+        while True:
+            now = time.monotonic()
+            step = (now - last) * (args.speed / 100.0) / effect.period
+            phase += step
+            last = now
+            frame = effect.frame(phase, step)
+            cmd = codec.Command(
+                on=True,
+                brightness=max(1, round(brightness * frame.brightness)),
+                hs_color=(frame.hue, frame.saturation),
+            )
+            values = scheme.encode(channel, dps, cmd)
+            dps.update(values)
+            text = (
+                f"hue {frame.hue:5.1f}  sat {frame.saturation:5.1f}  "
+                f"brightness {frame.brightness * 100:5.1f} %"
+            )
+            if args.dry_run:
+                print(f"  {text}  {values}")
+            else:
+                reply = dev.set_multiple_values(values)
+                if isinstance(reply, dict) and "Error" in reply:
+                    errors += 1
+                    print(f"\n  warning: {reply.get('Error')} ({errors} consecutive errors)")
+                    if errors >= MAX_ERRORS:
+                        fail("the light stopped responding, aborting")
+                else:
+                    errors = 0
+                    print(f"\r  {text}", end="", flush=True)
+            time.sleep(max(0.0, interval - (time.monotonic() - now)))
+    except KeyboardInterrupt:
+        print("\nStopped.")
+
+
 def build_values(args: argparse.Namespace, scheme, channel: str, dps: dict) -> dict:
     if args.command == "raw":
         try:
@@ -283,6 +342,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--interval", type=float, default=0.5,
                    help=f"seconds between commands (default 0.5, minimum {MIN_INTERVAL})")
     p.add_argument("--saturation", type=float, default=100.0, help="saturation 0-100 (default 100)")
+
+    p = sub.add_parser("effect", parents=[common, sending, bright],
+                       help="play an effect (rainbow, water, fire ...) until Ctrl+C")
+    p.add_argument("name", choices=list(effects.EFFECTS), help="effect to play")
+    p.add_argument("--speed", type=float, default=effects.DEFAULT_SPEED, metavar="PERCENT",
+                   help=f"speed {effects.MIN_SPEED:g}-{effects.MAX_SPEED:g} %% (default 100)")
     return parser
 
 
@@ -302,6 +367,9 @@ def main() -> None:
     channel = resolve_channel(args, scheme, dps)
     if args.command == "gradient":
         cmd_gradient(dev, dps, scheme, channel, args)
+        return
+    if args.command == "effect":
+        cmd_effect(dev, dps, scheme, channel, args)
         return
 
     values = build_values(args, scheme, channel, dps)

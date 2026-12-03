@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .device import TuyaDeviceError, TuyaLight
 
 if TYPE_CHECKING:
-    from .gradient import GradientRunner
+    from .effect_runner import EffectRunner
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ class PanelCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetches DPs from the light and sends commands."""
 
     scheme: BaseScheme
-    gradient: GradientRunner | None = None  # only if the light supports color
+    effects: EffectRunner | None = None  # only if the light supports color
 
     def __init__(self, hass: HomeAssistant, light: TuyaLight, interval: int) -> None:
         super().__init__(

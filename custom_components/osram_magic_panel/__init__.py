@@ -18,12 +18,12 @@ from .codec import make_scheme
 from .const import DOMAIN, SERVICE_SEND_DPS
 from .coordinator import PanelCoordinator
 from .device import TuyaLight
-from .gradient import GradientRunner
+from .effect_runner import EffectRunner
 from .settings import ConfigError, PanelConfig
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.LIGHT, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type PanelConfigEntry = ConfigEntry[PanelCoordinator]
@@ -81,15 +81,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: PanelConfigEntry) -> boo
         "%s: scheme %s, DPs %s", entry.title, coordinator.scheme.key, coordinator.data
     )
 
-    # Color gradient on the first channel that supports color (dp51 panels: color light).
+    # Effects run on the first channel that supports color (dp51 panels: color light).
     color_channels = [
         ch
         for ch in coordinator.scheme.channels(coordinator.data)
         if coordinator.scheme.capabilities(ch, coordinator.data).color
     ]
     if color_channels:
-        coordinator.gradient = GradientRunner(hass, coordinator, color_channels[0])
-        entry.async_on_unload(coordinator.gradient.async_cancel)
+        coordinator.effects = EffectRunner(hass, coordinator, color_channels[0])
+        entry.async_on_unload(coordinator.effects.async_cancel)
 
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_reload))
