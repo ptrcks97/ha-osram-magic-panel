@@ -1,0 +1,18 @@
+{
+  "domain": "osram_magic_panel",
+  "name": "Osram / Ledvance Magic Panel",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/DEIN-GITHUB-NAME/osram-magic-panel",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/DEIN-GITHUB-NAME/osram-magic-panel/issues",
+  "loggers": [
+    "tinytuya"
+  ],
+  "requirements": [
+    "tinytuya>=1.13.0"
+  ],
+  "version": "1.0.0"
+}

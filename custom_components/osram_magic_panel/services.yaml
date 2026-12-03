@@ -1,0 +1,12 @@
+send_dps:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: osram_magic_panel
+    dps:
+      required: true
+      example: '{"20": true, "21": "colour", "24": "00f003e803e8"}'
+      selector:
+        object:

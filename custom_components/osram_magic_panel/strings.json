@@ -1,0 +1,105 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Osram / Ledvance Magic Panel",
+        "description": "How do you want to set up the light?",
+        "menu_options": {
+          "import_existing": "Copy credentials from an existing Ledvance/Tuya Local integration",
+          "manual": "Enter manually"
+        }
+      },
+      "import_existing": {
+        "title": "Choose existing device",
+        "data": {
+          "entry": "Device"
+        }
+      },
+      "manual": {
+        "title": "Connection to the light",
+        "description": "Device ID and local key come from the existing ledvance-ha integration or the Tuya cloud. Give the light a fixed IP address in your router.",
+        "data": {
+          "name": "Name",
+          "host": "IP address",
+          "device_id": "Device ID",
+          "local_key": "Local Key",
+          "protocol_version": "Protocol version"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect. Check IP, device ID and local key, and make sure no other integration is connected to the light at the same time.",
+      "unknown": "Unexpected error, see log."
+    },
+    "abort": {
+      "already_configured": "This light is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "scheme": "Datapoint layout",
+          "kelvin_min": "Warmest colour temperature (K)",
+          "kelvin_max": "Coolest colour temperature (K)",
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "kelvin_range": "Warmest must be lower than coolest."
+    }
+  },
+  "selector": {
+    "scheme": {
+      "options": {
+        "auto": "Detect automatically",
+        "dp51": "Ledvance panel (DP 51: main + colour light)",
+        "v2": "Tuya standard (DP 20–25)",
+        "v1": "Tuya legacy (DP 1–5)"
+      }
+    }
+  },
+  "entity": {
+    "light": {
+      "main_light": {
+        "name": "Main light"
+      },
+      "color_light": {
+        "name": "Colour light"
+      }
+    },
+    "sensor": {
+      "raw_dps": {
+        "name": "Datapoints"
+      }
+    },
+    "switch": {
+      "gradient": {
+        "name": "Color gradient"
+      }
+    },
+    "number": {
+      "gradient_duration": {
+        "name": "Color gradient duration"
+      }
+    }
+  },
+  "services": {
+    "send_dps": {
+      "name": "Send raw datapoints",
+      "description": "Sends arbitrary Tuya datapoints to the light (for experiments and special effects).",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The light."
+        },
+        "dps": {
+          "name": "Datapoints",
+          "description": "For example {\"20\": true, \"21\": \"colour\"}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Osram / Ledvance Magic Panel",
+        "description": "Wie soll die Lampe eingerichtet werden?",
+        "menu_options": {
+          "import_existing": "Zugangsdaten aus bestehender Ledvance/Tuya-Local-Integration übernehmen",
+          "manual": "Manuell eingeben"
+        }
+      },
+      "import_existing": {
+        "title": "Bestehendes Gerät wählen",
+        "data": {
+          "entry": "Gerät"
+        }
+      },
+      "manual": {
+        "title": "Verbindung zur Lampe",
+        "description": "Geräte-ID und Local Key findest du in der bestehenden ledvance-ha-Integration oder über die Tuya-Cloud. Die IP-Adresse sollte im Router fest vergeben sein.",
+        "data": {
+          "name": "Name",
+          "host": "IP-Adresse",
+          "device_id": "Geräte-ID",
+          "local_key": "Local Key",
+          "protocol_version": "Protokollversion"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung. IP, Geräte-ID, Local Key prüfen – und sicherstellen, dass keine andere Integration gleichzeitig mit der Lampe verbunden ist.",
+      "unknown": "Unerwarteter Fehler, siehe Log."
+    },
+    "abort": {
+      "already_configured": "Diese Lampe ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "scheme": "Datenpunkt-Schema",
+          "kelvin_min": "Wärmste Farbtemperatur (K)",
+          "kelvin_max": "Kälteste Farbtemperatur (K)",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    },
+    "error": {
+      "kelvin_range": "Die wärmste Temperatur muss kleiner sein als die kälteste."
+    }
+  },
+  "selector": {
+    "scheme": {
+      "options": {
+        "auto": "Automatisch erkennen",
+        "dp51": "Ledvance Panel (DP 51: Hauptlicht + Farblicht)",
+        "v2": "Tuya Standard (DP 20–25)",
+        "v1": "Tuya alt (DP 1–5)"
+      }
+    }
+  },
+  "entity": {
+    "light": {
+      "main_light": {
+        "name": "Hauptlicht"
+      },
+      "color_light": {
+        "name": "Farblicht"
+      }
+    },
+    "sensor": {
+      "raw_dps": {
+        "name": "Datenpunkte"
+      }
+    },
+    "switch": {
+      "gradient": {
+        "name": "Farbverlauf"
+      }
+    },
+    "number": {
+      "gradient_duration": {
+        "name": "Farbverlauf Dauer"
+      }
+    }
+  },
+  "services": {
+    "send_dps": {
+      "name": "Rohe Datenpunkte senden",
+      "description": "Sendet beliebige Tuya-Datenpunkte an die Lampe (für Experimente und Spezialeffekte).",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Lampe."
+        },
+        "dps": {
+          "name": "Datenpunkte",
+          "description": "Zum Beispiel {\"20\": true, \"21\": \"colour\"}"
+        }
+      }
+    }
+  }
+}
