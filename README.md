@@ -26,11 +26,9 @@ often only on/off works. This integration detects the layout automatically.
 
 ## Installation via HACS
 
-1. Upload this folder as your own (public) GitHub repository.
-   Replace `DEIN-GITHUB-NAME` in `custom_components/osram_magic_panel/manifest.json`.
-2. In Home Assistant: **HACS → ⋮ → Custom repositories** →
-   enter the repository URL, type **Integration**.
-3. Download "Osram / Ledvance Magic Panel" in HACS and restart Home Assistant.
+1. In Home Assistant: **HACS → ⋮ → Custom repositories** →
+   enter `https://github.com/ptrcks97/ha-osram-magic-panel`, type **Integration**.
+2. Download "Osram / Ledvance Magic Panel" in HACS and restart Home Assistant.
 
 Without GitHub: copy the folder `custom_components/osram_magic_panel` to
 `/config/custom_components/` and restart.
