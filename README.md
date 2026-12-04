@@ -15,6 +15,7 @@ Features:
 | Separate main and color light (Ledvance panels with DP 51) | ✅ |
 | Scenes / effects (standard Tuya lights with DP 25) | ✅ |
 | Effects: rainbow, water, fire, candle, sunset, aurora, breathe, party | ✅ |
+| Mode selector: white mode / color mode (standard Tuya lights) | ✅ |
 | Send raw datapoints (for custom effects) | ✅ action `osram_magic_panel.send_dps` |
 
 ## Why a dedicated integration?
@@ -56,6 +57,25 @@ Under **Configure**:
   *Ledvance panel (DP 51)* or *Tuya standard*.
 * **Color temperature range**: default 2700–6500 K (as per the datasheet).
 * **Polling interval**: default 15 seconds.
+
+## Mode: white / color
+
+Standard Tuya lights (scheme `v2` / `v1`) have separate white LEDs and RGB LEDs but only one
+light entity. The **"Mode"** selector switches between them:
+
+* **White:** the white LEDs, with the last color temperature and brightness.
+  This is the **brightest** setting.
+* **Color:** the RGB LEDs, with the last color and brightness.
+
+Each mode keeps its own settings, so you can switch back and forth. Selecting a mode turns
+the light on and ends a running effect.
+
+> A white tone picked on the color wheel is mixed from the RGB LEDs and is noticeably
+> darker than white mode at the same brightness. For maximum brightness use white mode or
+> the color temperature slider.
+
+Panels with DP 51 do not get this selector: they already have a separate main (white) and
+color light.
 
 ## Effects
 

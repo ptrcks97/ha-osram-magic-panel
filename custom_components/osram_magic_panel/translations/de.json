@@ -94,6 +94,13 @@
           "breathe": "Atmen",
           "party": "Party"
         }
+      },
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "white": "Weißmodus",
+          "color": "Farbmodus"
+        }
       }
     }
   },

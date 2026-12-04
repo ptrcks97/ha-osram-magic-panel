@@ -94,6 +94,13 @@
           "breathe": "Breathe",
           "party": "Party"
         }
+      },
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "white": "White",
+          "color": "Color"
+        }
       }
     }
   },

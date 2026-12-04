@@ -127,3 +127,21 @@ def test_gradient_hue():
     # back and forth between two hues, no jump at the end
     assert [codec.gradient_hue(p, 180, 300) for p in (0, 0.25, 0.5, 0.75)] == [180, 240, 300, 240]
     assert codec.gradient_hue(0.5, 300, 420) == 60  # across 0°
+
+
+def test_v2_mode_switch_keeps_each_modes_settings():
+    """Mode selector: white <-> color keeps temperature, color and both brightnesses."""
+    # Real values of a v2 panel in color mode with an almost-white RGB color
+    dps = {"20": True, "21": "colour", "22": 1000, "23": 500, "24": "0030001403e8", "47": 12}
+    s = codec.make_scheme("auto", dps, 2700, 6500)
+    assert s.key == "v2"
+
+    state = s.decode("main", dps)
+    to_white = s.encode("main", dps, codec.Command(on=True, color_temp_kelvin=state.color_temp_kelvin))
+    assert to_white == {"20": True, "21": "white", "23": 500}  # DP 22 (1000) stays untouched
+    dps.update(to_white)
+    assert s.decode("main", dps).brightness == 255
+
+    state = s.decode("main", dps)
+    to_color = s.encode("main", dps, codec.Command(on=True, hs_color=state.hs_color))
+    assert to_color == {"20": True, "21": "colour", "24": "0030001403e8"}  # color unchanged
